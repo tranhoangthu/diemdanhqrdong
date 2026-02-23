@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Máy Điểm Danh v0.2 - Fixed</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #1a1a2e; color: white; padding-top: 20px; }
+        #qrcode-res { background: white; padding: 15px; display: inline-block; border-radius: 10px; margin-top: 10px; }
+        #qrcode-res table { border-collapse: collapse; }
+        #qrcode-res td { width: 6px; height: 6px; }
+        .black { background-color: #000; }
+        .white { background-color: #fff; }
+        #timer { font-size: 5em; color: #00d2ff; font-weight: bold; margin-top: 10px; }
+        .info { font-size: 1.2em; color: #4ade80; }
+    </style>
+</head>
+<body>
+    <h1>MÁY ĐIỂM DANH QR ĐỘNG</h1>
+    <p class="info" id="status">Lớp: TA.LTCĐ.CNT.3.25</p>
+
+    <div id="qrcode-res">Đang tạo mã...</div>
+
+    <div id="timer">15</div>
+
+    <script>
+        // Hàm hỗ trợ mã hóa UTF-8 để không bị lỗi btoa
+        function utoa(str) {
+            return window.btoa(unescape(encodeURIComponent(str)));
+        }
+
+        const maLop = "TA.LTCĐ.CNT.3.25";
+        let timeLeft = 15;
+
+        function updateQR() {
+            try {
+                // Lấy giờ phút giây hiện tại để tính số giây từ 0h sáng
+                const now = new Date();
+                const secondsSinceMidnight = (now.getHours() * 3600) + (now.getMinutes() * 60) + now.getSeconds();
+                
+                // Chia 15 giây 1 lần
+                const timestamp = Math.floor(secondsSinceMidnight / 15);
+                
+                const maLopNhe = "TA.LTCD.CNT.3.25";
+                const content = maLopNhe + "|" + timestamp + "|SECURITY_KEY_" + maLopNhe;
+                
+                // ... (Phần code tạo QR giữ nguyên như cũ) ...
+                
+                const qr = qrcode(0, 'H');
+                qr.addData(content);
+                qr.make();
+                
+                document.getElementById('qrcode-res').innerHTML = qr.createTableTag(6, 0);
+                console.log("Mã mới (UTF-8): " + content);
+            } catch (e) {
+                document.getElementById('qrcode-res').innerHTML = "Lỗi: " + e.message;
+            }
+        }
+
+        setInterval(() => {
+            timeLeft--;
+            if (timeLeft < 0) {
+                updateQR();
+                timeLeft = 15;
+            }
+            document.getElementById("timer").innerText = timeLeft;
+            document.getElementById("timer").style.color = timeLeft <= 5 ? "#ff4757" : "#00d2ff";
+        }, 1000);
+
+        window.onload = updateQR;
+    </script>
+</body>
+</html>
